@@ -1,0 +1,61 @@
+name: Update data and deploy
+
+on:
+  schedule:
+    - cron: "30 1 * * *"        # every day, 01:30 UTC (07:00 IST)
+  workflow_dispatch:             # "Run workflow" button
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/**", "manual/**", ".github/workflows/**"]
+
+permissions:
+  contents: write                # commit refreshed data
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (parsers and calculations)
+        run: |
+          python -m unittest discover -s tests
+          node tests/calc.test.js
+
+      - name: Fetch data
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # optional
+        run: python scripts/build_data.py
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "index-tracker-bot"
+          git config user.email "index-tracker-bot@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || git commit -m "Update data $(date -u +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
