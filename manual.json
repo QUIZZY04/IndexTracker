@@ -1,0 +1,14 @@
+[
+  {
+    "id": "wpi-in-all",
+    "name": "WPI, all commodities (India)",
+    "long_name": "Wholesale Price Index, all commodities, India (2011-12 = 100)",
+    "category": "Inflation & prices",
+    "unit": "index, 2011-12=100",
+    "freq": "M",
+    "file": "wpi-in-all.csv",
+    "source": "Office of the Economic Adviser, DPIIT (downloaded by hand)",
+    "source_url": "https://eaindustry.nic.in/",
+    "note": "Loaded from manual/wpi-in-all.csv. WPI is being rebased from 2011-12 to 2017-18; keep each base year as its own series rather than joining them."
+  }
+]

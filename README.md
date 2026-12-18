@@ -1,87 +1,17 @@
-# Index Tracker
+# Manual series
 
-Pick one or more indexes, choose a **From** and **To** date, and see start and end values, change, yearly growth,
-high and low, a chart, a table and a CSV. Covers forex, stock indexes, metals and commodities, and inflation and price
-indexes. Static site on GitHub Pages; Python collects the data on a schedule from free sources.
+Any series without a free API can be added by hand.
 
-```
-GitHub Actions (daily) -> scripts/build_data.py -> site/data/*.json (committed) -> GitHub Pages
-Browser: loads catalog.json + the series you pick, does the maths locally
-Firebase (optional): Google sign-in + Firestore for saved views synced across devices
-```
+1. Download the data from the official source (for India's WPI, the Office of the Economic Adviser).
+2. Save it as a CSV with two columns, `date,value`. Dates can be `2024-03-01`, `2024-03` or `2024`:
 
-## Set up (about 10 minutes)
+   ```
+   date,value
+   2012-04,100.4
+   2012-05,101.2
+   ```
+3. Put it in this folder with the file name given in `manual.json` (for the example entry: `wpi-in-all.csv`).
+4. Commit. The next data run adds it to the site. Entries whose CSV is missing are skipped.
 
-1. Create a GitHub repo, push this folder to `main`.
-2. Repo **Settings > Pages > Source: GitHub Actions**.
-3. Repo **Settings > Actions > General > Workflow permissions: Read and write**.
-4. Optional: get a free key at <https://fred.stlouisfed.org/docs/api/api_key.html> and add it as repo secret
-   `FRED_API_KEY`. It unlocks the monthly US CPI and PPI series (and OECD-sourced monthly CPI for India, UK, Japan).
-5. **Actions > Update data and deploy > Run workflow.** Open the log: each series prints `ok` or `FAIL`.
-   After it finishes, your site is at `https://<user>.github.io/<repo>/`.
-
-It then refreshes itself every day. If a source fails, the previous data for that series is kept.
-
-### Preview locally with fake data
-
-```
-python scripts/make_demo_data.py
-cd site && python -m http.server 8000     # open http://localhost:8000
-```
-
-The demo data is synthetic and the page shows a banner saying so. The real data run replaces it (demo files are
-never carried forward). Delete `site/data/*` before committing if you generated demo data.
-
-### Page features
-
-- Pick indexes from the list on the left (search, or filter by Forex / Stocks / Metals / Inflation), then set From and To or use a preset.
-- Number format: the header button switches between 1,00,000 (Indian) and 100,000 (international). It defaults to Indian grouping for browsers set to India time.
-- Table view and download: CSV for the selected period.
-
-### Tests
-
-```
-python -m unittest discover -s tests      # parsers and the catalog summary (sparkline, 1-year change), against canned data
-node tests/calc.test.js                   # the From/To maths
-python3 tests/contrast.py                 # WCAG 2.2 AA contrast of every colour pair, light and dark; run after changing colours
-```
-
-## Data sources (all free)
-
-| What | Source | Key | Notes |
-|---|---|---|---|
-| Forex | Frankfurter (ECB and central banks) | none | daily, from 1999 |
-| Stock indexes, futures | Yahoo Finance chart endpoint | none | **unofficial**, see below |
-| Gold, long history | freegoldapi.com | none | community dataset; check its licence |
-| Annual inflation and CPI, 8 economies | World Bank (IMF IFS), CC BY 4.0 | none | annual only |
-| Monthly CPI/PPI | FRED | free key | optional |
-| India WPI | manual CSV (`manual/`) | none | until the MoSPI adapter exists |
-| India monthly CPI, official | MoSPI API | free account | adapter not written, see `scripts/probe_mospi.py` |
-
-**Things to know before relying on it**
-
-- **Not run against the live APIs yet.** The parsers are tested on responses shaped like the documented ones
-  (World Bank and Frankfurter shapes were checked against their docs; Yahoo and freegoldapi from memory of their
-  formats). The first workflow run is the real test; `status.json` and the log tell you what failed.
-- **Yahoo is unofficial.** It can change or rate-limit GitHub's servers, and its terms restrict redistribution. Fine for
-  a personal tool; for a public site, get a licensed source for NSE/BSE data. A failed series keeps its old data.
-- **Base years.** India's CPI (2012=100) and WPI (2011-12=100) are being rebased. Keep each base as its own series.
-- **Inflation rates are annual.** "From 2015 to 2020" compounds the rates for 2016..2020, so the answer equals the change
-  in the CPI index between those dates.
-- **Gold in INR** is gold futures times USD/INR. It leaves out Indian import duty and GST.
-
-## Adding a series
-
-Add an `add(...)` entry in `scripts/config.py` (or a row in `manual/manual.json`). No front-end change needed.
-
-## Firebase (optional)
-
-The site works without it; saved views then live in the browser. To sync across devices:
-
-1. Firebase console > add a **Web app**, copy its config into `site/firebase-config.js`.
-2. Authentication > enable **Google**; add `<user>.github.io` under Authorized domains.
-3. Create Firestore, then publish the rules: `cd firebase && firebase deploy --only firestore:rules --project <id>`.
-
-You are on Blaze, so Cloud Functions are also available. They are not needed for this design; a good use later would be a
-small function that proxies live quotes (Yahoo blocks browsers via CORS) for an "as of now" figure.
-Not tested against a live Firebase project.
+Add more entries to `manual.json` for other WPI groups, state CPI, and so on. Keep each base year as a separate
+series: splicing two base years together needs a conversion factor, and a wrong one silently distorts the chart.
