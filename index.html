@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Tracker</title>
+<meta name="description" content="Pick any index, choose a From and To date, and see how it moved: forex, stock indexes, metals and commodities, inflation and price indexes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%234338ca%27/%3E%3Cpath d=%27M6 22l6-7 5 4 9-10%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+
+<div class="band">
+<div class="wrap band-in">
+  <header class="top">
+    <a class="brand" href="#" aria-label="Index Tracker home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M6 22l6-7 5 4 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Index Tracker</span>
+    </a>
+    <div class="top-actions">
+      <button id="numfmt" class="btn ghost" type="button" aria-label="Number grouping style"></button>
+      <span id="account" hidden></span>
+      <button id="signin" class="btn ghost" type="button" hidden>Sign in with Google</button>
+      <button id="theme" class="btn ghost" type="button" aria-label="Switch between light and dark theme">Theme</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-copy">
+      <h1 id="h1">Pick two dates.<br>See what changed.</h1>
+      <p class="lede" id="lede">Forex, stock indexes, metals and inflation, side by side.</p>
+      <div class="examples">
+        <span class="ex-label">Start with an example</span>
+        <div id="examples" class="ex-list"></div>
+      </div>
+    </div>
+    <div class="latest" aria-label="Latest readings">
+      <h2 class="latest-title">Latest readings</h2>
+      <ul id="featured" class="featured"></ul>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="wrap main-wrap">
+  <div id="demo-banner" class="banner" role="note" hidden>
+    Demo mode: every number on this page is synthetic. Run the data workflow to load real data.
+  </div>
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+  <div class="layout">
+    <aside class="picker" aria-label="Choose indexes">
+      <div class="picker-head">
+        <label class="sr" for="q">Search indexes</label>
+        <input id="q" type="search" placeholder="Search indexes" autocomplete="off">
+        <div id="tabs" class="tabs" role="group" aria-label="Category"></div>
+      </div>
+      <ul id="list" class="watch"></ul>
+    </aside>
+
+    <main id="results" tabindex="-1">
+      <section class="panel controls" aria-label="Selection and period">
+        <div id="chips" class="chips" aria-label="Selected indexes"></div>
+
+        <div class="dateline">
+          <div class="field">
+            <label for="from">From</label>
+            <input id="from" type="date">
+          </div>
+          <span class="to" aria-hidden="true">to</span>
+          <div class="field">
+            <label for="to">To</label>
+            <input id="to" type="date">
+          </div>
+          <div class="seg" role="group" aria-label="Period presets">
+            <button type="button" data-range="1">1Y</button>
+            <button type="button" data-range="3">3Y</button>
+            <button type="button" data-range="5">5Y</button>
+            <button type="button" data-range="10">10Y</button>
+            <button type="button" data-range="20">20Y</button>
+            <button type="button" data-range="ytd">YTD</button>
+            <button type="button" data-range="max">Max</button>
+          </div>
+        </div>
+
+        <div class="opts">
+          <label class="check"><input id="rebase" type="checkbox"> Start at 100</label>
+          <label class="check"><input id="log" type="checkbox"> Log scale</label>
+          <div class="views">
+            <select id="views" aria-label="Saved views"><option value="">None saved</option></select>
+            <button id="view-del" class="btn ghost" type="button" hidden>Delete</button>
+            <button id="view-save" class="btn ghost" type="button">Save view</button>
+            <form id="view-form" class="vform" hidden>
+              <input id="view-name" type="text" maxlength="60" placeholder="Name this view" aria-label="View name">
+              <button class="btn" type="submit">Save</button>
+              <button id="view-cancel" class="btn ghost" type="button">Cancel</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="summary" class="summary" aria-live="polite"></section>
+
+      <section class="panel chart-card" aria-label="Chart">
+        <div id="legend" class="legend"></div>
+        <div id="chart-wrap" class="chart-wrap">
+          <svg id="chart" role="img" tabindex="0"></svg>
+          <div id="tip" class="tip" role="status" hidden></div>
+        </div>
+        <p id="chart-note" class="small"></p>
+      </section>
+
+      <details id="table-view" class="panel table-card">
+        <summary>Table view and download</summary>
+        <div class="table-tools">
+          <button id="csv" class="btn" type="button">Download CSV</button>
+          <button id="csv-copy" class="btn ghost" type="button">Copy CSV</button>
+          <span class="small" id="table-note"></span>
+        </div>
+        <div class="table-scroll"><table id="table"></table></div>
+        <button id="more" class="btn ghost" type="button" hidden>Show more rows</button>
+      </details>
+
+      <footer class="foot">
+        <div id="sources"></div>
+        <p class="small" id="generated"></p>
+        <p class="small">Information only, not investment advice. Past movement does not predict future results.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<button id="jump" class="jump" type="button" hidden></button>
+
+<script src="calc.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

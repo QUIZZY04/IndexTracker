@@ -3,9 +3,9 @@
 MoSPI's API needs a free account on https://esankhyiki.mospi.gov.in (their user manual explains the signup).
 Its manual says the login token lasts 15 minutes and, without a token, only 10 records come back.
 
-    MOSPI_EMAIL=you@example.com MOSPI_PASSWORD=... python scripts/probe_mospi.py
+    MOSPI_EMAIL=you@example.com MOSPI_PASSWORD=... python probe_mospi.py
 
-It writes raw responses to scripts/_probe/ (git-ignored). Send me those files, or a few lines of them, and the
+It writes raw responses to _probe/ (git-ignored). Send me those files, or a few lines of them, and the
 CPI (and WPI, with the endpoint path from MoSPI's WPI manual) adapter can be added to sources.py.
 The password is read from the environment and never printed or saved.
 """

@@ -6,7 +6,6 @@ on:
   workflow_dispatch:             # "Run workflow" button
   push:
     branches: [main]
-    paths: ["site/**", "scripts/**", "manual/**", ".github/workflows/**"]
 
 permissions:
   contents: write                # commit refreshed data
@@ -29,26 +28,32 @@ jobs:
 
       - name: Unit tests (parsers and calculations)
         run: |
-          python -m unittest discover -s tests
-          node tests/calc.test.js
+          python -m unittest discover -s . -p "test_*.py"
+          node calc.test.js
 
       - name: Fetch data
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}   # optional
-        run: python scripts/build_data.py
+        run: python build_data.py
 
       - name: Commit refreshed data
         run: |
           git config user.name "index-tracker-bot"
           git config user.email "index-tracker-bot@users.noreply.github.com"
-          git add site/data
+          git add data
           git diff --cached --quiet || git commit -m "Update data $(date -u +%F)"
           git push
+
+      - name: Collect the web page files
+        run: |
+          mkdir _site
+          cp index.html app.js calc.js style.css firebase-config.js firebase-sync.js _site/
+          cp -r data _site/data
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
 
   deploy:
     needs: build

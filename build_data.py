@@ -1,7 +1,7 @@
 """Fetch every series in config.py and write the static JSON the site reads.
 
-    python scripts/build_data.py            # all series
-    python scripts/build_data.py --only fx-usd-inr stk-nsei
+    python build_data.py            # all series
+    python build_data.py --only fx-usd-inr stk-nsei
 
 If a fetch fails, the previous file for that series is kept, so one flaky API
 never empties the site. Exit code is 1 only if NOTHING could be produced.
@@ -14,14 +14,14 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 import sources as S  # noqa: E402
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-OUT = os.path.join(ROOT, "site", "data")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "data")
 SERIES_DIR = os.path.join(OUT, "series")
-MANUAL_DIR = os.path.join(ROOT, "manual")
+MANUAL_DIR = ROOT   # manual CSV files sit next to this script
 
 
 def meta_of(entry):
@@ -133,7 +133,7 @@ def main():
             if e["adapter"] == "manual":
                 path = os.path.join(MANUAL_DIR, e["file"])
                 if not os.path.exists(path):
-                    status[sid] = {"ok": False, "error": f"skipped: manual/{e['file']} not found"}
+                    status[sid] = {"ok": False, "error": f"skipped: {e['file']} not found"}
                     continue
                 with open(path, encoding="utf-8") as f:
                     rows = S.parse_manual_csv(f.read())

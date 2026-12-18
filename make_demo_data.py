@@ -1,7 +1,7 @@
 """Write SYNTHETIC demo data so you can preview the site without any API.
 
-    python scripts/make_demo_data.py
-    cd site && python -m http.server 8000      # then open http://localhost:8000
+    python make_demo_data.py
+    python -m http.server 8000      # then open http://localhost:8000
 
 Every series is flagged demo=true; the site shows a banner and build_data.py
 never carries demo data forward into a real run.
@@ -13,11 +13,11 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 from build_data import summary  # noqa: E402
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "site", "data")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 SD = os.path.join(OUT, "series")
 os.makedirs(SD, exist_ok=True)
 
@@ -79,7 +79,7 @@ def main():
     with open(os.path.join(OUT, "catalog.json"), "w") as f:
         json.dump({"generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "demo": True, "series": catalog},
                   f, separators=(",", ":"))
-    print(f"wrote {len(catalog)} synthetic series to site/data")
+    print(f"wrote {len(catalog)} synthetic series to data")
 
 
 if __name__ == "__main__":

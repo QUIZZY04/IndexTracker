@@ -189,5 +189,5 @@ for sid, ident, name, unit, note in [
     )
 
 # Anything you download by hand (for example India's WPI from the Office of the
-# Economic Adviser) goes in manual/ and is described in manual/manual.json.
+# Economic Adviser) goes next to manual.json in the repository root and is described there.
 # See README.md.
